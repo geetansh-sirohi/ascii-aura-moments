@@ -221,7 +221,7 @@
           vec2 uv = clamp(vAtlasUv, vCellBounds.xy, vCellBounds.zw);
           if (uBurstPass < 0.5) {
             float r2 = dot(vLocalQuad, vLocalQuad); if (r2 > 1.05) discard;
-            fragColor = vec4(1.0, 0.14, 0.32, (exp(-r2 * 2.5) * 0.12 + textureLod(uAtlas, uv, max(1.5, vBlurLod)).a * 0.25) * vColor.a);
+            fragColor = vec4(0.92, 0.96, 1.0, (exp(-r2 * 2.4) * 0.16 + textureLod(uAtlas, uv, max(1.4, vBlurLod)).a * 0.30) * vColor.a);
             return;
           }
           float a = textureLod(uAtlas, uv, vBlurLod).a;
@@ -529,27 +529,45 @@
         if (dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, bufHv.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, hd); }
       }
 
-      const HEART = (() => {
+      const STAR = (() => {
         const pts = [];
-        for (let hy = -1.02; hy <= 1.26; hy += 0.088)
-          for (let hx = -1.16; hx <= 1.16; hx += 0.088) {
-            const a = hx*hx + hy*hy - 1.0, f = a*a*a - hx*hx*hy*hy*hy;
-            if (f <= 0) pts.push({ hx, hy: -hy, edgeT: Math.max(0, Math.min(1, (f + 0.36) / 0.36)) });
+        // Elongated 4-point concave sparkle matching reference: |x|^0.44 + |y/1.28|^0.44 <= 1
+        const step = 0.036;
+        for (let sy = -1.28; sy <= 1.28; sy += step) {
+          for (let sx = -1.02; sx <= 1.02; sx += step) {
+            const ax = Math.abs(sx) / 1.0;
+            const ay = Math.abs(sy) / 1.28;
+            const f = Math.pow(ax, 0.44) + Math.pow(ay, 0.44) - 1.0;
+            if (f <= 0.0) {
+              const edgeT = Math.max(0, Math.min(1, (f + 0.32) / 0.32));
+              pts.push({ hx: sx, hy: sy, edgeT });
+            }
           }
+        }
+        // Razor-sharp tapered vertical & horizontal spike tips
+        for (let t = -1.28; t <= 1.28; t += 0.030) {
+          if (Math.abs(t) > 0.60) pts.push({ hx: 0, hy: t, edgeT: Math.min(1, Math.abs(t) / 1.28 * 0.68) });
+        }
+        for (let t = -1.0; t <= 1.0; t += 0.030) {
+          if (Math.abs(t) > 0.50) pts.push({ hx: t, hy: 0, edgeT: Math.min(1, Math.abs(t) * 0.68) });
+        }
         return pts;
       })();
       function spawnHeart(cx, cy) {
-        const chars = [".", ":", "-", "+", "=", "*", "#", "P", "R", "I", "Y", "A"];
-        const word = "PRIYA";
+        const coreChars = ["#", "*", "=", "+"];
+        const edgeChars = ["+", "-", ":", "."];
         state.bursts.push({
           cx, cy, start: performance.now(), duration: 2400,
-          particles: HEART.map((c, i) => {
-            const e = c.edgeT, ch = (e < 0.65 && i % 4 === 0) ? word[i % word.length] : chars[(i * 7 + Math.floor(Math.random() * 5)) % chars.length];
-            const ang = Math.atan2(c.hy, c.hx) + (Math.random() - 0.5) * 0.25;
-            return { hx: c.hx, hy: c.hy, dx: Math.cos(ang), dy: Math.sin(ang), mag: e * (14 + Math.random() * 24), e, blur: e*e*2.4, ph: Math.random()*6.28, ch: CHAR_MAP.get(ch) ?? 0, q: (state.vw < 640 ? 7.2 : 8.6) * (0.9 + Math.random() * 0.2), aS: 1 - e * 0.72, g: 0.08 + Math.random() * 0.14, b: 0.16 + Math.random() * 0.18 };
+          particles: STAR.map((c, i) => {
+            const e = c.edgeT;
+            const pool = e < 0.48 ? coreChars : edgeChars;
+            const ch = pool[(i * 7 + Math.floor(Math.random() * pool.length)) % pool.length];
+            const ang = Math.atan2(c.hy, c.hx) + (Math.random() - 0.5) * 0.14;
+            const shade = 0.88 + Math.random() * 0.12;
+            return { hx: c.hx, hy: c.hy, dx: Math.cos(ang), dy: Math.sin(ang), mag: e * (10 + Math.random() * 18), e, blur: e*e*1.8, ch: CHAR_MAP.get(ch) ?? 0, q: (state.vw < 640 ? 6.4 : 7.6) * (0.9 + Math.random() * 0.2), aS: 1 - e * 0.52, r: shade, g: Math.min(1, shade + 0.02), b: 1.0 };
           })
         });
-        if (state.bursts.length > 4) state.bursts.shift();
+        if (state.bursts.length > 3) state.bursts.shift();
       }
       function updateBursts(now) {
         if (!state.bursts.length) { state.burstCount = 0; return; }
@@ -564,7 +582,7 @@
             const a = fi * Math.pow(1 - ft, 2.1) * 0.86 * p.aS; if (a <= 0.004) continue;
             bPos[out*2] = b.cx + p.hx*sc + p.dx*p.mag*se; bPos[out*2+1] = b.cy + p.hy*sc + p.dy*p.mag*se;
             bMet[out*4] = p.ch; bMet[out*4+1] = p.blur + Math.pow(ft, 1.7)*3; bMet[out*4+2] = p.q*(0.76+exp*0.5);
-            bCol[out*4] = 1; bCol[out*4+1] = p.g; bCol[out*4+2] = p.b; bCol[out*4+3] = a; out++;
+            bCol[out*4] = p.r; bCol[out*4+1] = p.g; bCol[out*4+2] = p.b; bCol[out*4+3] = a; out++;
           }
         }
         state.bursts = alive; state.burstCount = out;
