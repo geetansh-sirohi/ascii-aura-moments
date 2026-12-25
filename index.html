@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ASCII Aura Collection</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 35%, rgba(56, 210, 198, 0.14), transparent 55%),
+                  radial-gradient(circle at 75% 75%, rgba(244, 114, 182, 0.10), transparent 50%),
+                  #020202;
+      color: #f4f4f5;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      gap: 14px;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e4e4e7;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    a.card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      background: rgba(14, 14, 18, 0.65);
+      color: #fafafa;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    }
+    a.card:hover {
+      border-color: rgba(56, 210, 198, 0.55);
+      background: rgba(24, 24, 32, 0.85);
+      transform: translateY(-2px);
+    }
+    .sub { font-size: 11px; color: #a1a1aa; margin-top: 4px; }
+    .tag { font-size: 11px; color: #38d2c6; letter-spacing: 0.08em; }
+    .tag.pink { color: #f472b6; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>ASCII Aura</h1>
+    <a class="card" href="./portrait/">
+      <div>
+        <div>01 · Green Suit Portrait</div>
+        <div class="sub">Interactive WebGL2 ASCII Aura · Photo</div>
+      </div>
+      <span class="tag">OPEN →</span>
+    </a>
+    <a class="card" href="./video-1/">
+      <div>
+        <div>02 · Green Suit Video</div>
+        <div class="sub">Live GPU ASCII Aura · 23s Video</div>
+      </div>
+      <span class="tag">OPEN →</span>
+    </a>
+    <a class="card" href="./video-2/">
+      <div>
+        <div>03 · Floral Self Video</div>
+        <div class="sub">Live GPU ASCII Aura · 3s Loop</div>
+      </div>
+      <span class="tag pink">OPEN →</span>
+    </a>
+  </main>
+</body>
+</html>
